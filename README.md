@@ -73,5 +73,13 @@ regenerates both `a2z.json` and `a2z-data.js`.
 - `index.html` — page, styles, and app logic (including the solution feature).
 - `a2z.json` — current roadmap data.
 - `a2z-data.js` — bundled copy of the data used as an offline fallback.
+- `codeforces-data.js` — data for the hidden Codeforces roadmap.
+- `mohit/index.html` — redirect helper so `/mohit` works on static servers.
 - `scripts/update_content.py` — regenerates the data from takeuforward.
 - `assets/logo/` — platform icons from the original site.
+
+## Hidden Codeforces roadmap
+
+Open `/mohit` (or `index.html#/mohit` when opening the file directly) to see a
+550-problem Codeforces roadmap grouped into 16 topics. It has the same
+checkboxes, progress bars, and saved-solution dialog as the A2Z sheet.

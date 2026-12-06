@@ -464,6 +464,133 @@
             background: var(--completed-text-color);
         }
 
+        /* --- Hidden Codeforces roadmap route (/mohit) --- */
+        .cf-subtitle {
+            margin: -0.5rem 0 1rem;
+            color: var(--dark-gray);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .cf-back-link {
+            color: var(--link-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .cf-back-link:hover {
+            text-decoration: underline;
+        }
+
+        .cf-summary {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0 0 1.25rem;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--light-gray);
+        }
+
+        .cf-summary-count {
+            white-space: nowrap;
+            font-weight: 700;
+        }
+
+        .cf-summary-bar {
+            flex: 1;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .cf-summary-fill {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: inherit;
+            background: var(--success-color);
+            transition: width 0.4s ease;
+        }
+
+        .cf-summary-percent {
+            min-width: 3.5ch;
+            text-align: right;
+            color: var(--completed-text-color);
+            font-weight: 700;
+        }
+
+        .cf-table {
+            min-width: 720px;
+        }
+
+        .cf-table .topic-cell {
+            width: 60%;
+        }
+
+        .cf-table thead th:not(:first-child),
+        .cf-table tbody td:not(.topic-cell) {
+            width: 13.33%;
+        }
+
+        .cf-problem-link {
+            color: var(--link-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .cf-problem-link:hover {
+            text-decoration: underline;
+        }
+
+        .cf-code {
+            color: var(--dark-gray);
+            font-weight: 700;
+            margin-right: 0.35rem;
+        }
+
+        .cf-rating {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .cf-rating-foundation {
+            color: #63e6be;
+            background: rgba(26, 143, 71, 0.18);
+            border-color: rgba(99, 230, 190, 0.45);
+        }
+
+        .cf-rating-intermediate {
+            color: #ffd27d;
+            background: rgba(245, 166, 35, 0.16);
+            border-color: rgba(245, 166, 35, 0.45);
+        }
+
+        .cf-rating-advanced {
+            color: #ff9b95;
+            background: rgba(229, 45, 39, 0.16);
+            border-color: rgba(229, 45, 39, 0.45);
+        }
+
+        @media (max-width: 480px) {
+            .cf-summary {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .cf-summary-bar {
+                order: 3;
+                flex-basis: 100%;
+            }
+        }
+
         body.modal-open {
             overflow: hidden;
         }
@@ -734,9 +861,11 @@
     </div>
 
     <script src="a2z-data.js"></script>
+    <script src="codeforces-data.js"></script>
     <script>
         const STORAGE_KEY = 'dsaRoadmapProgress';
         const SOLUTION_STORAGE_KEY = 'dsaRoadmapSolutions';
+        const SOLUTION_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm8 1.6V8h4.4L14 3.6zM8 12h8v1.6H8V12zm0 3.6h8V17H8v-1.4zm0-7.2h4v1.6H8V8.4z"/></svg>`;
 
         let activeSolutionTopicId = null;
         let solutionSnapshot = '';
@@ -752,6 +881,17 @@
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            if (isMohitRoute()) {
+                try {
+                    renderCodeforcesRoadmap();
+                    addEventListeners();
+                    setupSolutionFeature();
+                } catch (error) {
+                    handleError(error);
+                }
+                return;
+            }
+
             loadRoadmapData().then(roadmapData => {
                 const progress = loadCompletionState();
                 const solutions = loadSolutions();
@@ -760,6 +900,25 @@
                 setupSolutionFeature();
             }).catch(handleError);
         });
+
+        // The hash route is evaluated on page load, so reload when it changes.
+        window.addEventListener('hashchange', () => {
+            window.location.reload();
+        });
+
+        function isMohitRoute() {
+            const path = window.location.pathname.replace(/\/+$/, '');
+            if (/\/mohit$/i.test(path)) return true;
+            if (/^#\/?mohit\/?$/i.test(window.location.hash)) return true;
+            return new URLSearchParams(window.location.search).get('route') === 'mohit';
+        }
+
+        function getMainRoadmapUrl() {
+            if (/\/mohit\/?$/i.test(window.location.pathname)) {
+                return '../index.html';
+            }
+            return './index.html';
+        }
 
         function loadRoadmapData() {
             return fetch('a2z.json').then(response => {
@@ -774,6 +933,130 @@
                 }
                 throw error;
             });
+        }
+
+        function codeforcesProblemId(problem) {
+            return `cf:${problem.code}`;
+        }
+
+        function getCodeforcesRatingClass(rating) {
+            if (rating <= 1300) return 'cf-rating-foundation';
+            if (rating <= 1700) return 'cf-rating-intermediate';
+            return 'cf-rating-advanced';
+        }
+
+        function renderCodeforcesRoadmap() {
+            const container = document.getElementById('roadmap-container');
+            const data = window.CODEFORCES_DATA;
+
+            if (!Array.isArray(data) || data.length === 0) {
+                throw new Error('Codeforces roadmap data is missing. Make sure codeforces-data.js is in the same folder.');
+            }
+
+            document.title = 'Codeforces DSA Roadmap — 550 Problems';
+
+            const progress = loadCompletionState();
+            const solutions = loadSolutions();
+            const totalProblems = data.reduce((sum, section) => sum + section.problems.length, 0);
+
+            let htmlContent = `
+                <div class="roadmap-header">
+                    <h1>Codeforces DSA Master Roadmap</h1>
+                    <button type="button" id="toggle-all" class="toggle-all-btn">Expand all</button>
+                </div>
+                <p class="cf-subtitle">${totalProblems} curated Codeforces problems across ${data.length} topics · <a class="cf-back-link" href="${getMainRoadmapUrl()}">← Back to A2Z sheet</a></p>
+                <div class="cf-summary" id="cf-summary">
+                    <span class="cf-summary-count">0 / ${totalProblems} solved</span>
+                    <div class="cf-summary-bar" role="progressbar" aria-label="Codeforces roadmap progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="cf-summary-fill"></span></div>
+                    <span class="cf-summary-percent">0%</span>
+                </div>`;
+
+            data.forEach(section => {
+                const total = section.problems.length;
+                const completed = section.problems.filter(problem => progress[codeforcesProblemId(problem)]).length;
+                const percentage = total > 0 ? (completed / total) * 100 : 0;
+                const sectionClass = total > 0 && completed === total ? 'completed' : '';
+                let rows = '';
+
+                section.problems.forEach(problem => {
+                    const problemId = codeforcesProblemId(problem);
+                    const isCompleted = Boolean(progress[problemId]);
+                    const savedSolution = solutions[problemId];
+                    const hasSolution = Boolean(savedSolution && (
+                        (savedSolution.solution && savedSolution.solution.trim()) ||
+                        (savedSolution.remarks && savedSolution.remarks.trim())
+                    ));
+                    const questionTitle = `${problem.code} — ${problem.title}`;
+                    const ratingClass = getCodeforcesRatingClass(problem.rating);
+
+                    rows += `
+                            <tr class="${isCompleted ? 'completed' : ''}" data-topic-id="${escapeHtml(problemId)}">
+                                <td class="topic-cell" title="${escapeHtml(questionTitle)}">
+                                    <div class="topic-title">
+                                        <a class="cf-problem-link" href="${escapeHtml(problem.url)}" target="_blank" rel="noopener noreferrer">
+                                            <span class="cf-code">${escapeHtml(problem.code)}</span>${escapeHtml(problem.title)}
+                                        </a>
+                                    </div>
+                                </td>
+                                <td class="cf-rating-cell"><span class="cf-rating ${ratingClass}">${escapeHtml(problem.rating)}</span></td>
+                                <td class="solution-cell">
+                                    <button type="button" class="solution-btn ${hasSolution ? 'has-solution' : ''}" data-solution-id="${escapeHtml(problemId)}" data-question-title="${escapeHtml(questionTitle)}" title="${hasSolution ? 'Edit saved solution and remarks' : 'Add solution and remarks'}" aria-label="${hasSolution ? 'Edit saved solution and remarks for' : 'Add solution and remarks for'} ${escapeHtml(questionTitle)}">
+                                        ${SOLUTION_ICON}
+                                    </button>
+                                </td>
+                                <td class="status-cell">
+                                    <input type="checkbox" class="status-checkbox" data-id="${escapeHtml(problemId)}" ${isCompleted ? 'checked' : ''}>
+                                </td>
+                            </tr>`;
+                });
+
+                htmlContent += `
+                    <button type="button" class="collapsible ${sectionClass}" style="--progress-width: ${percentage}%" data-cf-section="${escapeHtml(section.title)}">
+                        <span class="collapsible-title">${escapeHtml(section.title)}</span>
+                        <span class="progress-counter">${completed}/${total}</span>
+                    </button>
+                    <div class="content">
+                        <div class="table-container">
+                            <table class="cf-table">
+                                <thead>
+                                    <tr>
+                                        <th>Problem</th>
+                                        <th>Rating</th>
+                                        <th title="Saved in this browser">Solution</th>
+                                        <th>Done</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            });
+
+            container.innerHTML = htmlContent;
+            updateCodeforcesSummary();
+        }
+
+        function updateCodeforcesSummary() {
+            const summary = document.getElementById('cf-summary');
+            if (!summary) return;
+
+            const progress = loadCompletionState();
+            const checkboxes = Array.from(document.querySelectorAll('#roadmap-container .status-checkbox'));
+            const total = checkboxes.length;
+            const completed = checkboxes.filter(checkbox => progress[checkbox.dataset.id]).length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            const displayPercentage = percentage > 0 && percentage < 10 ? percentage.toFixed(1) : String(Math.round(percentage));
+
+            const count = summary.querySelector('.cf-summary-count');
+            const fill = summary.querySelector('.cf-summary-fill');
+            const percent = summary.querySelector('.cf-summary-percent');
+            const bar = summary.querySelector('.cf-summary-bar');
+
+            if (count) count.textContent = `${completed} / ${total} solved`;
+            if (fill) fill.style.width = `${percentage}%`;
+            if (percent) percent.textContent = `${displayPercentage}%`;
+            if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percentage)));
         }
 
 
@@ -857,7 +1140,7 @@
                                                     ${createLinkCell(topic.plus_link, 'TUF')}
                                                     <td class="solution-cell">
                                                         <button type="button" class="solution-btn ${hasSolution ? 'has-solution' : ''}" data-solution-id="${topic.id}" data-question-title="${escapeHtml(topic.question_title)}" title="${hasSolution ? 'Edit saved solution and remarks' : 'Add solution and remarks'}" aria-label="${hasSolution ? 'Edit saved solution and remarks for' : 'Add solution and remarks for'} ${escapeHtml(topic.question_title)}">
-                                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm8 1.6V8h4.4L14 3.6zM8 12h8v1.6H8V12zm0 3.6h8V17H8v-1.4zm0-7.2h4v1.6H8V8.4z"/></svg>
+                                                            ${SOLUTION_ICON}
                                                         </button>
                                                     </td>
                                                     <td class="status-cell">
@@ -972,6 +1255,7 @@
                 mainStepButton.style.setProperty('--progress-width', `${stepPercentage}%`);
                 mainStepButton.classList.toggle('completed', totalStep > 0 && completedStep === totalStep);
             }
+            updateCodeforcesSummary();
         }
 
         function setupSolutionFeature() {
