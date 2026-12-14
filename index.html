@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="darkreader-lock">
-    <title>Striver's A2Z DSA Sheet</title>
+    <title>DSA Sheet</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo/tuf.svg">
     <style>
         :root {
             /* Theme based on the provided image */
@@ -595,6 +596,531 @@
             overflow: hidden;
         }
 
+        /* --- App bar, authentication and leaderboard --- */
+        .app-bar {
+            max-width: 1200px;
+            margin: 0 auto 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.55rem 0.9rem;
+            background: var(--white-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .app-brand {
+            color: var(--text-color);
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .app-brand:hover {
+            color: var(--link-color);
+        }
+
+        .app-bar-main {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .sheet-switcher {
+            display: flex;
+            gap: 0.2rem;
+            padding: 0.2rem;
+            background: var(--light-gray);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .sheet-tab {
+            display: inline-block;
+            padding: 0.32rem 0.85rem;
+            border-radius: 8px;
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .sheet-tab:hover {
+            background: #3a3a3a;
+            color: #fff;
+        }
+
+        .sheet-tab.active {
+            background: var(--success-color);
+            color: #fff;
+        }
+
+        .app-bar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .app-user {
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+            margin-right: 0.25rem;
+        }
+
+        .app-user strong {
+            color: var(--text-color);
+        }
+
+        .app-bar-btn {
+            border: 1px solid var(--border-color);
+            background: var(--light-gray);
+            color: var(--text-color);
+            border-radius: 9px;
+            padding: 0.4rem 0.8rem;
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .app-bar-btn:hover {
+            background: #3a3a3a;
+        }
+
+        .app-bar-btn.primary {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: #fff;
+        }
+
+        .app-bar-btn.primary:hover {
+            background: var(--success-hover-color);
+            border-color: var(--success-hover-color);
+        }
+
+        .app-bar-btn.ghost {
+            background: transparent;
+            color: var(--dark-gray);
+        }
+
+        @media (max-width: 640px) {
+            .app-bar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .app-bar-actions {
+                justify-content: flex-end;
+            }
+
+            .app-bar-main {
+                justify-content: space-between;
+            }
+
+            .app-user {
+                flex-basis: 100%;
+                text-align: right;
+                margin-right: 0;
+            }
+        }
+
+        .auth-modal {
+            width: min(460px, 100%);
+        }
+
+        .auth-tabs,
+        .leaderboard-tabs {
+            display: flex;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            margin-bottom: 0.75rem;
+            background: var(--light-gray);
+            border-radius: 10px;
+        }
+
+        .auth-tab,
+        .leaderboard-tab,
+        .profile-tab {
+            flex: 1;
+            border: 0;
+            border-radius: 8px;
+            padding: 0.5rem;
+            background: transparent;
+            color: var(--dark-gray);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .leaderboard-tab small,
+        .profile-tab small {
+            display: block;
+            margin-top: 0.1rem;
+            font-size: 0.68rem;
+            font-weight: 400;
+            opacity: 0.75;
+        }
+
+        .auth-tab.active,
+        .leaderboard-tab.active,
+        .profile-tab.active {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .auth-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.6rem 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: #2b2b2b;
+            color: var(--text-color);
+            font: inherit;
+        }
+
+        .auth-input:focus {
+            outline: 2px solid var(--link-color);
+            outline-offset: 1px;
+            border-color: var(--link-color);
+        }
+
+        .auth-input::placeholder {
+            color: #8b8f96;
+        }
+
+        .auth-message {
+            min-height: 1.2em;
+            margin: 0.5rem 0 0;
+            font-size: 0.85rem;
+            color: var(--completed-text-color);
+        }
+
+        .auth-message.error {
+            color: #ff8a80;
+        }
+
+        .solution-action-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .leaderboard-modal {
+            width: min(720px, 100%);
+        }
+
+        .leaderboard-status {
+            margin: 0.5rem 0;
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-status.error {
+            color: #ff8a80;
+        }
+
+        .leaderboard-table {
+            min-width: 520px;
+            margin-top: 0.5rem;
+        }
+
+        .leaderboard-table th:not(:first-child),
+        .leaderboard-table td:not(.topic-cell) {
+            width: auto;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 0.6rem 0.5rem;
+        }
+
+        .leaderboard-table .lb-rank {
+            width: 4.5rem;
+            white-space: nowrap;
+        }
+
+        .leaderboard-table .lb-user {
+            width: 40%;
+            text-align: left;
+        }
+
+        .leaderboard-table .lb-solved {
+            width: 12%;
+            font-weight: 700;
+        }
+
+        .leaderboard-table .lb-progress {
+            width: 30%;
+            text-align: left;
+        }
+
+        .lb-bar {
+            width: 100%;
+            height: 6px;
+            margin-bottom: 0.3rem;
+            border-radius: 999px;
+            background: #2b2b2b;
+            overflow: hidden;
+        }
+
+        .lb-bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--success-color);
+            transition: width 0.35s ease;
+        }
+
+        .lb-progress small {
+            color: #9aa0a6;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+
+        .leaderboard-table .lb-you {
+            display: inline-block;
+            margin-left: 0.35rem;
+            padding: 0 0.45rem;
+            border-radius: 999px;
+            background: var(--primary-color);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        .leaderboard-table tr.leaderboard-me {
+            background: rgba(142, 161, 233, 0.14);
+        }
+
+        .leaderboard-table tbody tr.leaderboard-row {
+            cursor: pointer;
+        }
+
+        .leaderboard-table tbody tr.leaderboard-row:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .lb-user-btn {
+            border: 0;
+            padding: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-decoration-color: rgba(224, 228, 232, 0.35);
+            text-underline-offset: 3px;
+        }
+
+        .lb-user-btn:hover,
+        .lb-user-btn:focus-visible {
+            color: var(--link-color);
+            text-decoration-style: solid;
+            text-decoration-color: currentColor;
+        }
+
+        .profile-modal {
+            width: min(880px, 100%);
+        }
+
+        .profile-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .profile-stat {
+            padding: 0.3rem 0.7rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: var(--light-gray);
+            color: var(--dark-gray);
+            font-size: 0.82rem;
+        }
+
+        .profile-stat strong {
+            color: var(--text-color);
+        }
+
+        .profile-section {
+            margin-top: 1rem;
+        }
+
+        .profile-section > h3 {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin: 0;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .profile-section > h3 span {
+            color: #9aa0a6;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .profile-group {
+            margin-top: 0.8rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid var(--border-color);
+        }
+
+        .profile-group h4 {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin: 0;
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        .profile-group h4 span {
+            color: #9aa0a6;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .profile-topic-list {
+            margin: 0.35rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .profile-topic-list li {
+            padding: 0.2rem 0;
+            color: var(--dark-gray);
+            font-size: 0.88rem;
+        }
+
+        .profile-topic-list a {
+            color: var(--dark-gray);
+            text-decoration: none;
+        }
+
+        .profile-topic-list a:hover,
+        .profile-topic-list a:focus-visible {
+            color: var(--link-color);
+            text-decoration: underline;
+        }
+
+        .profile-topic-meta {
+            margin-left: 0.4rem;
+            color: #9aa0a6;
+            font-size: 0.75rem;
+        }
+
+        .profile-empty {
+            margin: 0.75rem 0 0;
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        .profile-solution {
+            margin-top: 0.55rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: #2b2b2b;
+        }
+
+        .profile-solution summary {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            cursor: pointer;
+        }
+
+        .profile-solution summary::marker {
+            color: var(--dark-gray);
+        }
+
+        .profile-solution-title {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .profile-solution-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .profile-solution-title a:hover,
+        .profile-solution-title a:focus-visible {
+            color: var(--link-color);
+            text-decoration: underline;
+        }
+
+        .profile-solution-meta {
+            color: #9aa0a6;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        .profile-solution-body {
+            padding: 0 0.75rem 0.75rem;
+        }
+
+        .profile-remarks {
+            margin: 0.25rem 0;
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+        }
+
+        .profile-solution-code {
+            margin: 0.5rem 0 0;
+            padding: 0.65rem;
+            border-radius: 8px;
+            background: #1f1f1f;
+            color: #d7d7d7;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-x: auto;
+        }
+
+        .app-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.25rem;
+            transform: translateX(-50%);
+            z-index: 2000;
+            max-width: min(560px, calc(100vw - 2rem));
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            background: var(--success-color);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            font-size: 0.9rem;
+        }
+
+        .app-toast[hidden] {
+            display: none;
+        }
+
+        .app-toast.error {
+            background: #b3261e;
+        }
+
         .solution-modal-overlay {
             position: fixed;
             inset: 0;
@@ -824,6 +1350,19 @@
 </head>
 
 <body>
+    <header class="app-bar" id="app-bar">
+        <div class="app-bar-main">
+            <a class="app-brand" href="./index.html" id="app-brand">A2Z Tracker</a>
+            <nav class="sheet-switcher" aria-label="Choose sheet">
+                <a class="sheet-tab" id="sheet-dsa" href="./index.html">DSA</a>
+                <a class="sheet-tab" id="sheet-cp" href="./index.html#/mohit">CP</a>
+            </nav>
+        </div>
+        <div class="app-bar-actions" id="app-bar-actions">
+            <span class="app-user">Loading…</span>
+        </div>
+    </header>
+
     <div id="roadmap-container" class="container">
         <h1>Loading Roadmap...</h1>
     </div>
@@ -848,7 +1387,7 @@
                 <button type="button" class="remark-chip" data-remark="Revise again">Revise again</button>
             </div>
             <textarea id="solution-remarks" class="solution-textarea" rows="3" placeholder="Add a remark or pick a quick option above..."></textarea>
-            <p class="solution-hint">Saved only in this browser's local storage. Press Ctrl/Cmd + Enter to save, Esc to close.</p>
+            <p class="solution-hint" id="solution-hint">Saved only in this browser's local storage. Press Ctrl/Cmd + Enter to save, Esc to close.</p>
             <div class="solution-modal-footer">
                 <span class="solution-save-status" id="solution-save-status" role="status" aria-live="polite"></span>
                 <div class="solution-modal-actions">
@@ -860,6 +1399,85 @@
         </div>
     </div>
 
+    <div id="auth-modal" class="solution-modal-overlay" hidden>
+        <div class="solution-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <div class="solution-modal-header">
+                <div>
+                    <h2 id="auth-modal-title">Welcome back</h2>
+                    <p id="auth-modal-subtitle" class="solution-question-title"></p>
+                </div>
+                <button type="button" class="solution-modal-close" id="auth-modal-close" aria-label="Close sign-in dialog">&times;</button>
+            </div>
+            <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+                <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-view="signin">Sign in</button>
+                <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-view="signup">Create account</button>
+            </div>
+            <form id="auth-form">
+                <div id="auth-name-field" hidden>
+                    <label class="solution-label" for="auth-name">Display name</label>
+                    <input id="auth-name" class="auth-input" type="text" autocomplete="nickname" maxlength="40" placeholder="Shown on the leaderboard">
+                </div>
+                <label class="solution-label" for="auth-email">Email</label>
+                <input id="auth-email" class="auth-input" type="email" autocomplete="email" required placeholder="you@example.com">
+                <label class="solution-label" for="auth-password">Password</label>
+                <input id="auth-password" class="auth-input" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+                <p class="solution-hint" id="auth-hint"></p>
+                <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+                <div class="solution-modal-footer">
+                    <span></span>
+                    <div class="solution-modal-actions">
+                        <button type="button" class="solution-action-btn" id="auth-cancel">Cancel</button>
+                        <button type="submit" class="solution-action-btn primary" id="auth-submit">Sign in</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="leaderboard-modal" class="solution-modal-overlay" hidden>
+        <div class="solution-modal leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+            <div class="solution-modal-header">
+                <div>
+                    <h2 id="leaderboard-title">Leaderboard</h2>
+                    <p id="leaderboard-subtitle" class="solution-question-title">Members only · Rankings update live from Supabase.</p>
+                </div>
+                <button type="button" class="solution-modal-close" id="leaderboard-close" aria-label="Close leaderboard">&times;</button>
+            </div>
+            <div class="leaderboard-tabs" role="tablist" aria-label="Leaderboard type">
+                <button type="button" class="leaderboard-tab active" role="tab" aria-selected="true" data-leaderboard="dsa">DSA<small>A2Z sheet</small></button>
+                <button type="button" class="leaderboard-tab" role="tab" aria-selected="false" data-leaderboard="cp">CP<small>Codeforces</small></button>
+                <button type="button" class="leaderboard-tab" role="tab" aria-selected="false" data-leaderboard="members">Members<small>All users</small></button>
+            </div>
+            <div id="leaderboard-content">
+                <p class="leaderboard-status">Loading…</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="solution-modal-overlay" hidden>
+        <div class="solution-modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+            <div class="solution-modal-header">
+                <div>
+                    <h2 id="profile-title">Member</h2>
+                    <p id="profile-subtitle" class="solution-question-title">Progress and solutions shared with members.</p>
+                </div>
+                <button type="button" class="solution-modal-close" id="profile-close" aria-label="Close profile">&times;</button>
+            </div>
+            <div class="profile-stats" id="profile-stats"></div>
+            <div class="leaderboard-tabs" role="tablist" aria-label="Profile section">
+                <button type="button" class="profile-tab active" role="tab" aria-selected="true" data-profile-view="progress">Progress<small id="profile-progress-count">—</small></button>
+                <button type="button" class="profile-tab" role="tab" aria-selected="false" data-profile-view="solutions">Solutions<small id="profile-solution-count">—</small></button>
+            </div>
+            <div id="profile-content">
+                <p class="leaderboard-status">Loading…</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="supabase-config.js"></script>
+    <script src="vendor/supabase-js.js"></script>
     <script src="a2z-data.js"></script>
     <script src="codeforces-data.js"></script>
     <script>
@@ -871,6 +1489,1096 @@
         let solutionSnapshot = '';
         let solutionStatusTimer = null;
 
+        // --- Supabase auth + cloud sync ---
+        const AUTH_TOAST_KEY = 'dsaRoadmapToast';
+        const CACHE_OWNER_KEY = 'dsaRoadmapCloudUser';
+        const supabaseConfig = window.SUPABASE_CONFIG || {};
+        const supabaseClient = (() => {
+            if (!supabaseConfig.url || !supabaseConfig.key || !window.supabase) return null;
+            try {
+                return window.supabase.createClient(supabaseConfig.url, supabaseConfig.key, {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: true
+                    }
+                });
+            } catch (error) {
+                console.error('Could not create the Supabase client', error);
+                return null;
+            }
+        })();
+
+        let currentUser = null;
+        let authView = 'signin';
+        let authBusy = false;
+        let toastTimer = null;
+        let leaderboardRequestId = 0;
+        let activeProfile = null;
+        let profileView = 'progress';
+        let profileRequestId = 0;
+
+        function getUserDisplayName(user = currentUser) {
+            if (!user) return '';
+            const metadataName = user.user_metadata && user.user_metadata.display_name;
+            if (metadataName) return metadataName;
+            return user.email ? user.email.split('@')[0] : 'Player';
+        }
+
+        function renderAuthBar() {
+            const actions = document.getElementById('app-bar-actions');
+            if (!actions) return;
+
+            if (currentUser) {
+                actions.innerHTML = `
+                    <span class="app-user" title="${escapeHtml(currentUser.email || '')}">Signed in as <strong>${escapeHtml(getUserDisplayName())}</strong></span>
+                    <button type="button" class="app-bar-btn" id="leaderboard-btn">Leaderboard</button>
+                    <button type="button" class="app-bar-btn ghost" id="signout-btn">Sign out</button>`;
+            } else {
+                actions.innerHTML = `
+                    <span class="app-user">Browsing as guest</span>
+                    <button type="button" class="app-bar-btn primary" id="auth-open-btn">Sign in</button>`;
+            }
+        }
+
+        async function initAuth() {
+            renderAuthBar();
+            if (!supabaseClient) return;
+
+            try {
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                currentUser = data.session ? data.session.user : null;
+            } catch (error) {
+                console.warn('Could not restore the Supabase session', error);
+                currentUser = null;
+            }
+            renderAuthBar();
+        }
+
+        function setupAuthFeature() {
+            const appBar = document.getElementById('app-bar');
+            const authModal = document.getElementById('auth-modal');
+            const leaderboardModal = document.getElementById('leaderboard-modal');
+            const profileModal = document.getElementById('profile-modal');
+
+            const brand = document.getElementById('app-brand');
+            if (brand) brand.href = getMainRoadmapUrl();
+            setupSheetSwitcher();
+
+            if (appBar) {
+                appBar.addEventListener('click', event => {
+                    if (event.target.closest('#auth-open-btn')) {
+                        openAuthModal('signin');
+                    } else if (event.target.closest('#signout-btn')) {
+                        signOutUser();
+                    } else if (event.target.closest('#leaderboard-btn')) {
+                        openLeaderboard();
+                    }
+                });
+            }
+
+            const authForm = document.getElementById('auth-form');
+            if (authForm) authForm.addEventListener('submit', handleAuthSubmit);
+
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    if (!authBusy) setAuthView(tab.dataset.authView);
+                });
+            });
+
+            ['auth-modal-close', 'auth-cancel'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) button.addEventListener('click', closeAuthModal);
+            });
+
+            if (authModal) {
+                authModal.addEventListener('click', event => {
+                    if (event.target === authModal) closeAuthModal();
+                });
+            }
+
+            const leaderboardClose = document.getElementById('leaderboard-close');
+            if (leaderboardClose) leaderboardClose.addEventListener('click', closeLeaderboard);
+
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const modal = document.getElementById('leaderboard-modal');
+                    if (modal && !modal.hidden) loadLeaderboard(tab.dataset.leaderboard);
+                });
+            });
+
+            const leaderboardContent = document.getElementById('leaderboard-content');
+            if (leaderboardContent) {
+                leaderboardContent.addEventListener('click', event => {
+                    const row = event.target.closest('tr[data-user-id]');
+                    if (row) {
+                        openUserProfile(row.dataset.userId, row.dataset.userName || '', {
+                            total: Number(row.dataset.totalSolved) || 0
+                        });
+                    }
+                });
+            }
+
+            if (leaderboardModal) {
+                leaderboardModal.addEventListener('click', event => {
+                    if (event.target === leaderboardModal) closeLeaderboard();
+                });
+            }
+
+            const profileClose = document.getElementById('profile-close');
+            if (profileClose) profileClose.addEventListener('click', closeProfile);
+
+            document.querySelectorAll('.profile-tab').forEach(tab => {
+                tab.addEventListener('click', () => setProfileView(tab.dataset.profileView));
+            });
+
+            if (profileModal) {
+                profileModal.addEventListener('click', event => {
+                    if (event.target === profileModal) closeProfile();
+                });
+            }
+
+            document.addEventListener('keydown', event => {
+                if (event.key !== 'Escape') return;
+                if (profileModal && !profileModal.hidden) {
+                    event.preventDefault();
+                    closeProfile();
+                } else if (authModal && !authModal.hidden) {
+                    event.preventDefault();
+                    closeAuthModal();
+                } else if (leaderboardModal && !leaderboardModal.hidden) {
+                    event.preventDefault();
+                    closeLeaderboard();
+                }
+            });
+        }
+
+        function setupSheetSwitcher() {
+            const isCp = isMohitRoute();
+            const dsaLink = document.getElementById('sheet-dsa');
+            const cpLink = document.getElementById('sheet-cp');
+
+            if (dsaLink) {
+                dsaLink.href = getMainRoadmapUrl();
+                dsaLink.classList.toggle('active', !isCp);
+                if (isCp) {
+                    dsaLink.removeAttribute('aria-current');
+                } else {
+                    dsaLink.setAttribute('aria-current', 'page');
+                }
+            }
+
+            if (cpLink) {
+                cpLink.href = getCpRoadmapUrl();
+                cpLink.classList.toggle('active', isCp);
+                if (isCp) {
+                    cpLink.setAttribute('aria-current', 'page');
+                } else {
+                    cpLink.removeAttribute('aria-current');
+                }
+            }
+
+            [dsaLink, cpLink].forEach(link => {
+                if (!link) return;
+                link.addEventListener('click', event => {
+                    if (link.classList.contains('active')) event.preventDefault();
+                });
+            });
+        }
+
+        function openAuthModal(view = 'signin') {
+            if (!supabaseClient) {
+                showToast('Supabase is not configured. Add supabase-config.js to enable accounts.', true);
+                return;
+            }
+            const modal = document.getElementById('auth-modal');
+            if (!modal) return;
+            setAuthView(view);
+            setAuthMessage('');
+            modal.hidden = false;
+            document.body.classList.add('modal-open');
+            setTimeout(() => {
+                const email = document.getElementById('auth-email');
+                if (email) email.focus();
+            }, 0);
+        }
+
+        function closeAuthModal() {
+            if (authBusy) return;
+            const modal = document.getElementById('auth-modal');
+            if (!modal || modal.hidden) return;
+            modal.hidden = true;
+            document.body.classList.remove('modal-open');
+            document.getElementById('auth-form').reset();
+            setAuthMessage('');
+        }
+
+        function setAuthView(view) {
+            authView = view === 'signup' ? 'signup' : 'signin';
+            const isSignup = authView === 'signup';
+
+            document.getElementById('auth-modal-title').textContent = isSignup ? 'Create your account' : 'Welcome back';
+            document.getElementById('auth-modal-subtitle').textContent = isSignup
+                ? 'Track progress, save solution notes, and appear on the leaderboard.'
+                : 'Sign in to sync your progress and solution notes.';
+
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                const active = tab.dataset.authView === authView;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', String(active));
+            });
+
+            document.getElementById('auth-name-field').hidden = !isSignup;
+            document.getElementById('auth-name').required = isSignup;
+            document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';
+            document.getElementById('auth-hint').textContent = isSignup
+                ? 'Use at least 6 characters. Your display name is shown on the leaderboard.'
+                : 'Your progress is stored in Supabase and cached in this browser.';
+            document.getElementById('auth-submit').textContent = isSignup ? 'Create account' : 'Sign in';
+        }
+
+        function setAuthMessage(message, isError = false) {
+            const element = document.getElementById('auth-message');
+            if (!element) return;
+            element.textContent = message || '';
+            element.classList.toggle('error', Boolean(isError));
+        }
+
+        function setAuthBusy(busy) {
+            authBusy = busy;
+            const submit = document.getElementById('auth-submit');
+            if (!submit) return;
+            submit.disabled = busy;
+            submit.textContent = busy
+                ? 'Please wait…'
+                : (authView === 'signup' ? 'Create account' : 'Sign in');
+        }
+
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            if (authBusy || !supabaseClient) return;
+
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const displayName = document.getElementById('auth-name').value.trim();
+
+            if (authView === 'signup') {
+                if (displayName.length < 2) {
+                    setAuthMessage('Please enter a display name of at least 2 characters.', true);
+                    return;
+                }
+                if (displayName.length > 40) {
+                    setAuthMessage('Display name must be 40 characters or fewer.', true);
+                    return;
+                }
+            }
+            if (password.length < 6) {
+                setAuthMessage('Password must be at least 6 characters.', true);
+                return;
+            }
+
+            setAuthBusy(true);
+            setAuthMessage('');
+
+            try {
+                if (authView === 'signup') {
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { display_name: displayName } }
+                    });
+                    if (error) throw error;
+                    if (!data.session) {
+                        setAuthBusy(false);
+                        setAuthMessage('Account created. Check your email to confirm your address, then sign in.');
+                        return;
+                    }
+                    await finishAuth(data.user, 'Account created.');
+                } else {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    await finishAuth(data.user, 'Signed in.');
+                }
+            } catch (error) {
+                setAuthMessage(authErrorMessage(error), true);
+                setAuthBusy(false);
+            }
+        }
+
+        async function finishAuth(user, successMessage) {
+            currentUser = user;
+            const imported = await migrateLocalData(user);
+            if (imported.failed) {
+                queueToast(`${successMessage} Local data could not be imported — check that supabase/schema.sql has been run.`, true);
+            } else if (imported.count > 0) {
+                queueToast(`${successMessage} Imported ${imported.count} local item${imported.count === 1 ? '' : 's'}.`);
+            } else {
+                queueToast(successMessage);
+            }
+            window.location.reload();
+        }
+
+        function authErrorMessage(error) {
+            const message = (error && error.message) ? error.message : String(error);
+            if (/invalid login credentials/i.test(message)) return 'Incorrect email or password.';
+            if (/user already registered/i.test(message)) return 'An account with this email already exists. Try signing in instead.';
+            if (/email not confirmed/i.test(message)) return 'Please confirm your email first, then sign in.';
+            if (/password/i.test(message) && /6/.test(message)) return 'Password must be at least 6 characters.';
+            if (/invalid email/i.test(message)) return 'Please enter a valid email address.';
+            if (/rate limit/i.test(message)) return 'Too many attempts. Please wait a moment and try again.';
+            return message;
+        }
+
+        async function signOutUser() {
+            if (!supabaseClient || !currentUser) return;
+            if (!window.confirm('Sign out? Cached progress and notes in this browser will be cleared. Everything saved to your account stays safe.')) {
+                return;
+            }
+
+            try {
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) await supabaseClient.auth.signOut({ scope: 'local' });
+            } catch (error) {
+                console.warn('Sign-out request failed; clearing the local session.', error);
+            }
+
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(SOLUTION_STORAGE_KEY);
+            localStorage.removeItem(CACHE_OWNER_KEY);
+            queueToast('Signed out. Cached progress was cleared from this browser.');
+            window.location.reload();
+        }
+
+        async function migrateLocalData(user) {
+            if (!supabaseClient || !user) return { count: 0, failed: false };
+
+            const cacheOwner = localStorage.getItem(CACHE_OWNER_KEY);
+            if (cacheOwner === user.id) {
+                // This cache already belongs to the signed-in account; the cloud
+                // copy is authoritative and will replace it after reload.
+                return { count: 0, failed: false };
+            }
+            if (cacheOwner) {
+                // Never upload one account's cached notes into another account.
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(SOLUTION_STORAGE_KEY);
+                localStorage.removeItem(CACHE_OWNER_KEY);
+                return { count: 0, failed: false };
+            }
+
+            const progress = loadCompletionState();
+            const solutions = loadSolutions();
+
+            const progressRows = Object.entries(progress)
+                .filter(([, done]) => done)
+                .map(([topicId]) => ({
+                    user_id: user.id,
+                    topic_id: topicId,
+                    completed_at: new Date().toISOString()
+                }));
+
+            const solutionRows = Object.entries(solutions)
+                .map(([topicId, entry]) => ({
+                    user_id: user.id,
+                    topic_id: topicId,
+                    solution: (entry && entry.solution) || '',
+                    remarks: (entry && entry.remarks) || '',
+                    updated_at: (entry && entry.updatedAt) || new Date().toISOString()
+                }))
+                .filter(row => row.solution.trim() || row.remarks.trim());
+
+            let results;
+            try {
+                results = await Promise.all([
+                    progressRows.length
+                        ? supabaseClient.from('user_progress').upsert(progressRows, { onConflict: 'user_id,topic_id', ignoreDuplicates: true })
+                        : Promise.resolve({ error: null }),
+                    solutionRows.length
+                        ? supabaseClient.from('user_solutions').upsert(solutionRows, { onConflict: 'user_id,topic_id', ignoreDuplicates: true })
+                        : Promise.resolve({ error: null })
+                ]);
+            } catch (error) {
+                console.warn('Could not import local data into Supabase', error);
+                return { count: 0, failed: true };
+            }
+
+            const failure = results.find(result => result.error);
+            if (failure) {
+                console.warn('Could not import local data into Supabase', failure.error);
+                return { count: 0, failed: true };
+            }
+
+            localStorage.setItem(CACHE_OWNER_KEY, user.id);
+            return { count: progressRows.length + solutionRows.length, failed: false };
+        }
+
+        async function syncFromCloud(user) {
+            if (!supabaseClient || !user) return;
+
+            const [progressResult, solutionResult] = await Promise.all([
+                supabaseClient
+                    .from('user_progress')
+                    .select('topic_id')
+                    .eq('user_id', user.id),
+                supabaseClient
+                    .from('user_solutions')
+                    .select('topic_id, solution, remarks, updated_at')
+                    .eq('user_id', user.id)
+            ]);
+
+            if (progressResult.error) throw progressResult.error;
+            if (solutionResult.error) throw solutionResult.error;
+
+            const progress = {};
+            (progressResult.data || []).forEach(row => {
+                progress[row.topic_id] = true;
+            });
+
+            const solutions = {};
+            (solutionResult.data || []).forEach(row => {
+                solutions[row.topic_id] = {
+                    solution: row.solution || '',
+                    remarks: row.remarks || '',
+                    updatedAt: row.updated_at
+                };
+            });
+
+            // Cloud is the source of truth for a signed-in user; localStorage is
+            // just the offline cache used by the existing rendering code.
+            saveCompletionState(progress);
+            saveSolutions(solutions);
+            localStorage.setItem(CACHE_OWNER_KEY, user.id);
+        }
+
+        async function openLeaderboard(board) {
+            const modal = document.getElementById('leaderboard-modal');
+            if (!modal) return;
+
+            if (!currentUser) {
+                showToast('Sign in to view the leaderboard.', true);
+                openAuthModal('signin');
+                return;
+            }
+
+            modal.hidden = false;
+            document.body.classList.add('modal-open');
+            const initialBoard = board || (isMohitRoute() ? 'cp' : 'dsa');
+            await loadLeaderboard(initialBoard);
+        }
+
+        async function loadLeaderboard(board = 'dsa') {
+            const isMembers = board === 'members';
+            const type = isMembers ? 'members' : (board === 'cp' ? 'cp' : 'dsa');
+            const isDsa = type === 'dsa';
+            const isCp = type === 'cp';
+
+            const content = document.getElementById('leaderboard-content');
+            const subtitle = document.getElementById('leaderboard-subtitle');
+            if (!content) return;
+
+            document.querySelectorAll('.leaderboard-tab').forEach(tab => {
+                const active = tab.dataset.leaderboard === type;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', String(active));
+            });
+
+            const total = isDsa ? getDsaTopicTotal() : (isCp ? getCpProblemTotal() : 0);
+            const metric = isDsa ? 'a2z_solved' : 'cf_solved';
+            const boardName = isDsa ? 'DSA' : (isCp ? 'CP' : 'member');
+            const unit = isDsa ? 'topics' : 'problems';
+
+            if (subtitle) {
+                subtitle.textContent = isMembers
+                    ? 'Members only · Everyone who has signed up. Select a member to see their progress and solutions.'
+                    : `Members only · Ranked by ${isDsa ? 'A2Z topics' : 'Codeforces problems'} completed (of ${total}).`;
+            }
+
+            if (!supabaseClient) {
+                content.innerHTML = '<p class="leaderboard-status error">Supabase is not configured. Add <code>supabase-config.js</code> to enable member profiles.</p>';
+                return;
+            }
+
+            content.innerHTML = isMembers
+                ? '<p class="leaderboard-status">Loading members…</p>'
+                : `<p class="leaderboard-status">Loading the ${boardName} leaderboard…</p>`;
+
+            const requestId = ++leaderboardRequestId;
+            let data = null;
+            let error = null;
+
+            try {
+                const base = supabaseClient
+                    .from('leaderboard')
+                    .select('id, display_name, a2z_solved, cf_solved, total_solved');
+                const ordered = isMembers
+                    ? base.order('total_solved', { ascending: false })
+                    : base.gt(metric, 0).order(metric, { ascending: false });
+                const result = await ordered
+                    .order('display_name', { ascending: true })
+                    .limit(isMembers ? 200 : 100);
+                data = result.data;
+                error = result.error;
+            } catch (requestError) {
+                error = requestError;
+            }
+
+            if (requestId !== leaderboardRequestId) return;
+
+            if (error) {
+                const message = error.message || String(error);
+                const setupHint = /leaderboard|PGRST205|does not exist|schema cache/i.test(message)
+                    ? '<br><small>If this is a fresh project, run <code>supabase/schema.sql</code> in the Supabase SQL editor.</small>'
+                    : '';
+                content.innerHTML = `<p class="leaderboard-status error">Could not load the leaderboard: ${escapeHtml(message)}${setupHint}</p>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                content.innerHTML = isMembers
+                    ? '<p class="leaderboard-status">No members yet. Be the first to sign up!</p>'
+                    : `<p class="leaderboard-status">No ${unit} have been completed on the ${boardName} sheet yet. Be the first to join this leaderboard!</p>`;
+                return;
+            }
+
+            const rows = data.map((row, index) => {
+                const rank = index + 1;
+                const isMe = currentUser && row.id === currentUser.id;
+                const displayName = row.display_name || 'Player';
+                const nameCell = `
+                        <td class="lb-user">
+                            <button type="button" class="lb-user-btn" data-user-id="${escapeHtml(row.id)}" data-user-name="${escapeHtml(displayName)}" title="View ${escapeHtml(displayName)}'s progress and solutions">${escapeHtml(displayName)}</button>${isMe ? '<span class="lb-you">you</span>' : ''}
+                        </td>`;
+
+                if (isMembers) {
+                    return `
+                    <tr class="leaderboard-row ${isMe ? 'leaderboard-me' : ''}" data-user-id="${escapeHtml(row.id)}" data-user-name="${escapeHtml(displayName)}" data-total-solved="${Number(row.total_solved) || 0}">
+                        <td class="lb-rank">${rank}</td>
+                        ${nameCell}
+                        <td>${Number(row.a2z_solved) || 0}</td>
+                        <td>${Number(row.cf_solved) || 0}</td>
+                        <td><strong>${Number(row.total_solved) || 0}</strong></td>
+                    </tr>`;
+                }
+
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : String(rank);
+                const solved = Number(row[metric]) || 0;
+                const percentage = total > 0 ? Math.min(100, (solved / total) * 100) : 0;
+                const displayPercentage = percentage > 0 && percentage < 10 ? percentage.toFixed(1) : String(Math.round(percentage));
+
+                return `
+                    <tr class="leaderboard-row ${isMe ? 'leaderboard-me' : ''}" data-user-id="${escapeHtml(row.id)}" data-user-name="${escapeHtml(displayName)}" data-total-solved="${Number(row.total_solved) || 0}">
+                        <td class="lb-rank">${medal}</td>
+                        ${nameCell}
+                        <td class="lb-solved">${solved}</td>
+                        <td class="lb-progress">
+                            <div class="lb-bar" role="progressbar" aria-label="${escapeHtml(displayName)} ${boardName} progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${Math.min(solved, total)}"><span style="width: ${percentage.toFixed(1)}%"></span></div>
+                            <small>${solved} / ${total} · ${displayPercentage}%</small>
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            if (isMembers) {
+                content.innerHTML = `
+                    <div class="table-container">
+                        <table class="leaderboard-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>User</th>
+                                    <th>DSA</th>
+                                    <th>CP</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                    <p class="solution-hint">Showing ${data.length} member${data.length === 1 ? '' : 's'}. Select anyone to view their topic-wise progress and shared solutions.</p>`;
+                return;
+            }
+
+            content.innerHTML = `
+                <div class="table-container">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>${isDsa ? 'Topics' : 'Problems'}</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+                <p class="solution-hint">Showing the top ${data.length} member${data.length === 1 ? '' : 's'} on the ${boardName} leaderboard. Select a member to view their progress and solutions.</p>`;
+        }
+
+        function closeLeaderboard() {
+            const modal = document.getElementById('leaderboard-modal');
+            if (!modal || modal.hidden) return;
+            modal.hidden = true;
+            const profileModal = document.getElementById('profile-modal');
+            if (!profileModal || profileModal.hidden) {
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        async function openUserProfile(userId, displayName, expected = {}) {
+            const modal = document.getElementById('profile-modal');
+            if (!modal) return;
+
+            if (!currentUser) {
+                showToast('Sign in to view member profiles.', true);
+                openAuthModal('signin');
+                return;
+            }
+
+            if (!supabaseClient) {
+                showToast('Supabase is not configured. Add supabase-config.js to enable member profiles.', true);
+                return;
+            }
+
+            const name = displayName || 'Member';
+            const requestId = ++profileRequestId;
+
+            activeProfile = {
+                id: userId,
+                displayName: name,
+                progress: new Set(),
+                solutions: [],
+                loaded: false,
+                limited: false,
+                expectedTotal: Number(expected.total) || 0
+            };
+            profileView = 'progress';
+
+            document.getElementById('profile-title').textContent = name;
+            document.getElementById('profile-subtitle').textContent = userId === currentUser.id
+                ? 'Your progress and shared solutions.'
+                : `${name}'s progress and solutions shared with members.`;
+            document.getElementById('profile-stats').innerHTML = '';
+            document.getElementById('profile-content').innerHTML = '<p class="leaderboard-status">Loading profile…</p>';
+            document.getElementById('profile-progress-count').textContent = '—';
+            document.getElementById('profile-solution-count').textContent = '—';
+            setProfileView('progress');
+
+            modal.hidden = false;
+            document.body.classList.add('modal-open');
+
+            let progressRows = null;
+            let solutionRows = null;
+            let error = null;
+
+            try {
+                const [progressResult, solutionResult] = await Promise.all([
+                    supabaseClient
+                        .from('user_progress')
+                        .select('topic_id')
+                        .eq('user_id', userId),
+                    supabaseClient
+                        .from('user_solutions')
+                        .select('topic_id, solution, remarks, updated_at')
+                        .eq('user_id', userId)
+                ]);
+                progressRows = progressResult.data;
+                solutionRows = solutionResult.data;
+                error = progressResult.error || solutionResult.error;
+            } catch (requestError) {
+                error = requestError;
+            }
+
+            if (requestId !== profileRequestId || modal.hidden) return;
+
+            if (error) {
+                const message = error.message || String(error);
+                const setupHint = /policy|permission|PGRST205|does not exist|schema cache/i.test(message)
+                    ? '<br><small>Re-run <code>supabase/schema.sql</code> to enable shared member profiles.</small>'
+                    : '';
+                document.getElementById('profile-content').innerHTML = `<p class="leaderboard-status error">Could not load this profile: ${escapeHtml(message)}${setupHint}</p>`;
+                return;
+            }
+
+            activeProfile.progress = new Set((progressRows || []).map(row => row.topic_id));
+            activeProfile.solutions = (solutionRows || [])
+                .filter(row => (row.solution && row.solution.trim()) || (row.remarks && row.remarks.trim()))
+                .map(row => ({
+                    topicId: row.topic_id,
+                    solution: row.solution || '',
+                    remarks: row.remarks || '',
+                    updatedAt: row.updated_at
+                }))
+                .sort((a, b) => profileTime(b.updatedAt) - profileTime(a.updatedAt));
+            activeProfile.limited = userId !== currentUser.id
+                && activeProfile.expectedTotal > 0
+                && progressRows && progressRows.length === 0;
+            activeProfile.loaded = true;
+
+            renderProfileStats();
+            renderProfileContent();
+        }
+
+        function profileTime(value) {
+            const time = new Date(value || 0).getTime();
+            return Number.isNaN(time) ? 0 : time;
+        }
+
+        function formatProfileDate(value) {
+            const time = profileTime(value);
+            if (!time) return '';
+            return new Date(time).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function closeProfile() {
+            const modal = document.getElementById('profile-modal');
+            if (!modal || modal.hidden) return;
+            modal.hidden = true;
+            profileRequestId += 1;
+            activeProfile = null;
+            const leaderboardModal = document.getElementById('leaderboard-modal');
+            if (!leaderboardModal || leaderboardModal.hidden) {
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        function setProfileView(view) {
+            profileView = view === 'solutions' ? 'solutions' : 'progress';
+            document.querySelectorAll('.profile-tab').forEach(tab => {
+                const active = tab.dataset.profileView === profileView;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', String(active));
+            });
+            if (activeProfile && activeProfile.loaded) renderProfileContent();
+        }
+
+        function renderProfileStats() {
+            const stats = document.getElementById('profile-stats');
+            if (!stats || !activeProfile) return;
+
+            const dsaDone = [...activeProfile.progress].filter(id => !id.startsWith('cf:')).length;
+            const cpDone = activeProfile.progress.size - dsaDone;
+            const solutionCount = activeProfile.solutions.length;
+
+            stats.innerHTML = `
+                <span class="profile-stat"><strong>${dsaDone}</strong> / ${getDsaTopicTotal()} DSA topics</span>
+                <span class="profile-stat"><strong>${cpDone}</strong> / ${getCpProblemTotal()} CP problems</span>
+                <span class="profile-stat"><strong>${solutionCount}</strong> shared solution${solutionCount === 1 ? '' : 's'}</span>`;
+
+            const progressCount = document.getElementById('profile-progress-count');
+            const solutionCountLabel = document.getElementById('profile-solution-count');
+            if (progressCount) progressCount.textContent = `${activeProfile.progress.size} done`;
+            if (solutionCountLabel) solutionCountLabel.textContent = `${solutionCount} saved`;
+        }
+
+        function renderProfileContent() {
+            if (!activeProfile) return;
+            const content = document.getElementById('profile-content');
+            if (!content) return;
+
+            if (profileView === 'solutions') {
+                renderProfileSolutions(content);
+            } else {
+                renderProfileProgress(content);
+            }
+        }
+
+        let dsaTopicIndexCache = null;
+        let cpProblemIndexCache = null;
+
+        function getDsaTopicIndex() {
+            if (dsaTopicIndexCache) return dsaTopicIndexCache;
+            const index = new Map();
+            (Array.isArray(window.A2Z_DATA) ? window.A2Z_DATA : []).forEach(step => {
+                (step.sub_steps || []).forEach(subStep => {
+                    (subStep.topics || []).forEach(topic => {
+                        index.set(topic.id, {
+                            title: topic.question_title || topic.id,
+                            section: `Step ${step.step_no}: ${step.step_title}`,
+                            meta: subStep.sub_step_title || '',
+                            url: topic.plus_link || topic.lc_link || topic.gfg_link || topic.post_link || ''
+                        });
+                    });
+                });
+            });
+            dsaTopicIndexCache = index;
+            return index;
+        }
+
+        function getCpProblemIndex() {
+            if (cpProblemIndexCache) return cpProblemIndexCache;
+            const index = new Map();
+            (Array.isArray(window.CODEFORCES_DATA) ? window.CODEFORCES_DATA : []).forEach(section => {
+                (section.problems || []).forEach(problem => {
+                    index.set(codeforcesProblemId(problem), {
+                        title: `${problem.code} — ${problem.title}`,
+                        section: section.title,
+                        meta: problem.rating ? `Rating ${problem.rating}` : '',
+                        url: problem.url || ''
+                    });
+                });
+            });
+            cpProblemIndexCache = index;
+            return index;
+        }
+
+        function profileTopicLink(item) {
+            const title = escapeHtml(item.title);
+            if (!item.url) return `<span>${title}</span>`;
+            return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+        }
+
+        function renderProfileGroup(group) {
+            const items = group.topics.map(item => `
+                <li>
+                    ${profileTopicLink(item)}${item.meta ? `<span class="profile-topic-meta">${escapeHtml(item.meta)}</span>` : ''}
+                </li>`).join('');
+            return `
+                <div class="profile-group">
+                    <h4>${escapeHtml(group.title)}<span>${group.done}/${group.total}</span></h4>
+                    <ul class="profile-topic-list">${items}</ul>
+                </div>`;
+        }
+
+        function renderProfileProgress(content) {
+            const completed = activeProfile.progress;
+            const limitedBanner = activeProfile.limited
+                ? '<p class="leaderboard-status error">This member has progress saved, but it could not be read. Re-run <code>supabase/schema.sql</code> to apply the shared-profile policies.</p>'
+                : '';
+
+            if (completed.size === 0) {
+                content.innerHTML = `${limitedBanner}<p class="profile-empty">No completed topics yet.</p>`;
+                return;
+            }
+
+            const dsaIndex = getDsaTopicIndex();
+            const cpIndex = getCpProblemIndex();
+            const dsaGroups = [];
+            const cpGroups = [];
+
+            (Array.isArray(window.A2Z_DATA) ? window.A2Z_DATA : []).forEach(step => {
+                const done = [];
+                let total = 0;
+                (step.sub_steps || []).forEach(subStep => {
+                    (subStep.topics || []).forEach(topic => {
+                        total += 1;
+                        if (completed.has(topic.id)) {
+                            done.push({
+                                title: topic.question_title || topic.id,
+                                url: topic.plus_link || topic.lc_link || topic.gfg_link || topic.post_link || '',
+                                meta: subStep.sub_step_title || ''
+                            });
+                        }
+                    });
+                });
+                if (done.length) {
+                    dsaGroups.push({
+                        title: `Step ${step.step_no}: ${step.step_title}`,
+                        done: done.length,
+                        total,
+                        topics: done
+                    });
+                }
+            });
+
+            (Array.isArray(window.CODEFORCES_DATA) ? window.CODEFORCES_DATA : []).forEach(section => {
+                const done = [];
+                (section.problems || []).forEach(problem => {
+                    const id = codeforcesProblemId(problem);
+                    if (completed.has(id)) {
+                        done.push({
+                            title: `${problem.code} — ${problem.title}`,
+                            url: problem.url || '',
+                            meta: problem.rating ? `Rating ${problem.rating}` : ''
+                        });
+                    }
+                });
+                if (done.length) {
+                    cpGroups.push({
+                        title: section.title,
+                        done: done.length,
+                        total: (section.problems || []).length,
+                        topics: done
+                    });
+                }
+            });
+
+            const unknownDsa = [...completed]
+                .filter(id => !id.startsWith('cf:') && !dsaIndex.has(id))
+                .map(id => ({ title: id, url: '', meta: 'Unknown topic' }));
+            const unknownCp = [...completed]
+                .filter(id => id.startsWith('cf:') && !cpIndex.has(id))
+                .map(id => ({ title: id, url: '', meta: 'Unknown problem' }));
+
+            if (unknownDsa.length) {
+                dsaGroups.push({ title: 'Other completed items', done: unknownDsa.length, total: unknownDsa.length, topics: unknownDsa });
+            }
+            if (unknownCp.length) {
+                cpGroups.push({ title: 'Other completed items', done: unknownCp.length, total: unknownCp.length, topics: unknownCp });
+            }
+
+            const dsaDone = [...completed].filter(id => !id.startsWith('cf:')).length;
+            const cpDone = completed.size - dsaDone;
+
+            content.innerHTML = `
+                ${limitedBanner}
+                <section class="profile-section">
+                    <h3>DSA sheet<span>${dsaDone} completed</span></h3>
+                    ${dsaGroups.length
+                        ? dsaGroups.map(renderProfileGroup).join('')
+                        : '<p class="profile-empty">No DSA topics completed yet.</p>'}
+                </section>
+                <section class="profile-section">
+                    <h3>CP sheet<span>${cpDone} completed</span></h3>
+                    ${cpGroups.length
+                        ? cpGroups.map(renderProfileGroup).join('')
+                        : '<p class="profile-empty">No Codeforces problems completed yet.</p>'}
+                </section>`;
+        }
+
+        function renderProfileSolutions(content) {
+            const dsaIndex = getDsaTopicIndex();
+            const cpIndex = getCpProblemIndex();
+            const solutions = activeProfile.solutions;
+
+            if (solutions.length === 0) {
+                content.innerHTML = '<p class="profile-empty">No shared solutions yet.</p>';
+                return;
+            }
+
+            const renderSolution = entry => {
+                const isCp = entry.topicId.startsWith('cf:');
+                const info = isCp ? cpIndex.get(entry.topicId) : dsaIndex.get(entry.topicId);
+                const title = info ? info.title : entry.topicId;
+                const url = info ? info.url : '';
+                const meta = [];
+                const date = formatProfileDate(entry.updatedAt);
+                if (date) meta.push(`Updated ${date}`);
+                if (!entry.solution) meta.push('remarks only');
+
+                return `
+                    <details class="profile-solution">
+                        <summary>
+                            <span class="profile-solution-title">${profileTopicLink({ title, url })}</span>
+                            <span class="profile-solution-meta">${escapeHtml(meta.join(' · '))}</span>
+                        </summary>
+                        <div class="profile-solution-body">
+                            ${entry.remarks ? `<p class="profile-remarks">${escapeHtml(entry.remarks)}</p>` : ''}
+                            ${entry.solution ? `<pre class="profile-solution-code">${escapeHtml(entry.solution)}</pre>` : ''}
+                        </div>
+                    </details>`;
+            };
+
+            const dsa = solutions.filter(entry => !entry.topicId.startsWith('cf:'));
+            const cp = solutions.filter(entry => entry.topicId.startsWith('cf:'));
+
+            content.innerHTML = `
+                <section class="profile-section">
+                    <h3>DSA sheet<span>${dsa.length} solution${dsa.length === 1 ? '' : 's'}</span></h3>
+                    ${dsa.length ? dsa.map(renderSolution).join('') : '<p class="profile-empty">No shared DSA solutions yet.</p>'}
+                </section>
+                <section class="profile-section">
+                    <h3>CP sheet<span>${cp.length} solution${cp.length === 1 ? '' : 's'}</span></h3>
+                    ${cp.length ? cp.map(renderSolution).join('') : '<p class="profile-empty">No shared Codeforces solutions yet.</p>'}
+                </section>`;
+        }
+
+        function queueToast(message, isError = false) {
+            try {
+                sessionStorage.setItem(AUTH_TOAST_KEY, JSON.stringify({ message, isError }));
+            } catch (error) {
+                console.warn('Could not queue toast', error);
+            }
+        }
+
+        function showPendingToast() {
+            try {
+                const raw = sessionStorage.getItem(AUTH_TOAST_KEY);
+                if (!raw) return;
+                sessionStorage.removeItem(AUTH_TOAST_KEY);
+                const parsed = JSON.parse(raw);
+                showToast(parsed.message, parsed.isError);
+            } catch (error) {
+                console.warn('Could not restore toast', error);
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('app-toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.toggle('error', Boolean(isError));
+            toast.hidden = false;
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.hidden = true;
+                toastTimer = null;
+            }, 5000);
+        }
+
+        async function handleProgressChange(checkbox) {
+            if (!checkbox || checkbox.disabled) return;
+
+            const topicId = checkbox.dataset.id;
+            const isChecked = checkbox.checked;
+            const row = checkbox.closest('tr');
+            const progress = loadCompletionState();
+
+            if (isChecked) {
+                progress[topicId] = true;
+            } else {
+                delete progress[topicId];
+            }
+            saveCompletionState(progress);
+            if (row) row.classList.toggle('completed', isChecked);
+            updateCounters(checkbox);
+
+            if (!currentUser || !supabaseClient) return;
+
+            checkbox.disabled = true;
+            let error = null;
+
+            try {
+                if (isChecked) {
+                    const result = await supabaseClient
+                        .from('user_progress')
+                        .upsert({
+                            user_id: currentUser.id,
+                            topic_id: topicId,
+                            completed_at: new Date().toISOString()
+                        }, { onConflict: 'user_id,topic_id' });
+                    error = result.error;
+                } else {
+                    const result = await supabaseClient
+                        .from('user_progress')
+                        .delete()
+                        .eq('user_id', currentUser.id)
+                        .eq('topic_id', topicId);
+                    error = result.error;
+                }
+            } catch (requestError) {
+                error = requestError;
+            } finally {
+                checkbox.disabled = false;
+            }
+
+            if (error) {
+                console.error('Could not sync progress', error);
+                checkbox.checked = !isChecked;
+                const current = loadCompletionState();
+                if (isChecked) {
+                    delete current[topicId];
+                } else {
+                    current[topicId] = true;
+                }
+                saveCompletionState(current);
+                if (row) row.classList.toggle('completed', !isChecked);
+                updateCounters(checkbox);
+                showToast('Could not sync progress to your account. Please try again.', true);
+            }
+        }
+
         const platformLogos = {
             'BLOG': `<img src="./assets/logo/post.svg" alt="BLOG">`,
             'YT': `<img src="./assets/logo/yt.svg" alt="YT">`,
@@ -880,25 +2588,33 @@
             'LC': `<img src="./assets/logo/lc.svg" alt="LC">`
         };
 
-        document.addEventListener('DOMContentLoaded', () => {
-            if (isMohitRoute()) {
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupAuthFeature();
+            await initAuth();
+
+            if (currentUser) {
                 try {
-                    renderCodeforcesRoadmap();
-                    addEventListeners();
-                    setupSolutionFeature();
+                    await syncFromCloud(currentUser);
                 } catch (error) {
-                    handleError(error);
+                    console.warn('Could not load cloud data; using the local cache.', error);
+                    showToast('Could not load your cloud data. Showing the browser cache — check that supabase/schema.sql has been run.', true);
                 }
-                return;
             }
 
-            loadRoadmapData().then(roadmapData => {
-                const progress = loadCompletionState();
-                const solutions = loadSolutions();
-                generateRoadmap(roadmapData, progress, solutions);
+            try {
+                if (isMohitRoute()) {
+                    renderCodeforcesRoadmap();
+                } else {
+                    const roadmapData = await loadRoadmapData();
+                    generateRoadmap(roadmapData, loadCompletionState(), loadSolutions());
+                }
                 addEventListeners();
                 setupSolutionFeature();
-            }).catch(handleError);
+            } catch (error) {
+                handleError(error);
+            }
+
+            showPendingToast();
         });
 
         // The hash route is evaluated on page load, so reload when it changes.
@@ -918,6 +2634,35 @@
                 return '../index.html';
             }
             return './index.html';
+        }
+
+        function getCpRoadmapUrl() {
+            if (/\/mohit\/?$/i.test(window.location.pathname)) {
+                return '../index.html#/mohit';
+            }
+            return './index.html#/mohit';
+        }
+
+        function getDsaTopicTotal() {
+            if (Array.isArray(window.A2Z_DATA)) {
+                const total = window.A2Z_DATA.reduce((sum, step) => (
+                    sum + (step.sub_steps || []).reduce((count, subStep) => (
+                        count + (subStep.topics || []).length
+                    ), 0)
+                ), 0);
+                if (total > 0) return total;
+            }
+            return 495;
+        }
+
+        function getCpProblemTotal() {
+            if (Array.isArray(window.CODEFORCES_DATA)) {
+                const total = window.CODEFORCES_DATA.reduce((sum, section) => (
+                    sum + (section.problems || []).length
+                ), 0);
+                if (total > 0) return total;
+            }
+            return 550;
         }
 
         function loadRoadmapData() {
@@ -964,7 +2709,7 @@
                     <h1>Codeforces DSA Master Roadmap</h1>
                     <button type="button" id="toggle-all" class="toggle-all-btn">Expand all</button>
                 </div>
-                <p class="cf-subtitle">${totalProblems} curated Codeforces problems across ${data.length} topics · <a class="cf-back-link" href="${getMainRoadmapUrl()}">← Back to A2Z sheet</a></p>
+                <p class="cf-subtitle">${totalProblems} curated Codeforces problems across ${data.length} topics · <a class="cf-back-link" href="${getMainRoadmapUrl()}">← Back to DSA sheet</a></p>
                 <div class="cf-summary" id="cf-summary">
                     <span class="cf-summary-count">0 / ${totalProblems} solved</span>
                     <div class="cf-summary-bar" role="progressbar" aria-label="Codeforces roadmap progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="cf-summary-fill"></span></div>
@@ -1065,7 +2810,7 @@
             const container = document.getElementById('roadmap-container');
             let htmlContent = `
                 <div class="roadmap-header">
-                    <h1>Striver's A2Z DSA Sheet</h1>
+                    <h1>DSA Sheet</h1>
                     <button type="button" id="toggle-all" class="toggle-all-btn">Expand all</button>
                 </div>`;
             data.forEach(step => {
@@ -1305,6 +3050,9 @@
                 (stored.solution && stored.solution.trim()) ||
                 (stored.remarks && stored.remarks.trim())
             );
+            document.getElementById('solution-hint').textContent = currentUser
+                ? 'Saved to your account and cached in this browser. Press Ctrl/Cmd + Enter to save, Esc to close.'
+                : 'Saved only in this browser\'s local storage. Sign in to sync across devices. Press Ctrl/Cmd + Enter to save, Esc to close.';
             setSolutionStatus('');
 
             const modal = document.getElementById('solution-modal');
@@ -1336,40 +3084,83 @@
             });
         }
 
-        function saveActiveSolution() {
+        async function saveActiveSolution() {
             if (!activeSolutionTopicId) return;
 
+            const topicId = activeSolutionTopicId;
             const solution = document.getElementById('solution-text').value;
             const remarks = document.getElementById('solution-remarks').value;
             const hasContent = Boolean(solution.trim() || remarks.trim());
             const solutions = loadSolutions();
+            const timestamp = new Date().toISOString();
 
             if (hasContent) {
-                solutions[activeSolutionTopicId] = {
+                solutions[topicId] = {
                     solution,
                     remarks,
-                    updatedAt: new Date().toISOString()
+                    updatedAt: timestamp
                 };
             } else {
-                delete solutions[activeSolutionTopicId];
+                delete solutions[topicId];
             }
 
-            if (!saveSolutions(solutions)) {
+            const localSaved = saveSolutions(solutions);
+            let cloudError = null;
+
+            if (currentUser && supabaseClient) {
+                try {
+                    const result = hasContent
+                        ? await supabaseClient
+                            .from('user_solutions')
+                            .upsert({
+                                user_id: currentUser.id,
+                                topic_id: topicId,
+                                solution,
+                                remarks,
+                                updated_at: timestamp
+                            }, { onConflict: 'user_id,topic_id' })
+                        : await supabaseClient
+                            .from('user_solutions')
+                            .delete()
+                            .eq('user_id', currentUser.id)
+                            .eq('topic_id', topicId);
+                    cloudError = result.error;
+                } catch (requestError) {
+                    cloudError = requestError;
+                }
+            }
+
+            if (cloudError && localSaved && currentUser) {
+                console.error('Could not sync solution to Supabase', cloudError);
+                setSolutionStatus('Saved in this browser, but cloud sync failed. Please try again.', true);
+            } else if (cloudError && !localSaved) {
+                console.error('Could not save solution anywhere', cloudError);
+                setSolutionStatus('Could not save. Cloud sync failed and browser storage may be full.', true);
+                return;
+            } else if (!localSaved && !currentUser) {
                 setSolutionStatus('Could not save. Your browser storage may be full.', true);
                 return;
             }
 
             solutionSnapshot = getSolutionFormSnapshot();
             document.getElementById('solution-delete').hidden = !hasContent;
-            updateSolutionButton(activeSolutionTopicId, hasContent);
-            setSolutionStatus(hasContent ? 'Saved in local storage ✓' : 'Empty solution removed');
+            updateSolutionButton(topicId, hasContent);
+
+            if (cloudError) return;
+            if (currentUser) {
+                setSolutionStatus(hasContent ? 'Saved to your account ✓' : 'Empty solution removed from your account');
+            } else {
+                setSolutionStatus(hasContent ? 'Saved in local storage ✓' : 'Empty solution removed');
+            }
         }
 
-        function deleteActiveSolution() {
+        async function deleteActiveSolution() {
             if (!activeSolutionTopicId) return;
 
+            const topicId = activeSolutionTopicId;
             const solutions = loadSolutions();
-            if (!solutions[activeSolutionTopicId]) {
+
+            if (!solutions[topicId] && !currentUser) {
                 document.getElementById('solution-text').value = '';
                 document.getElementById('solution-remarks').value = '';
                 solutionSnapshot = getSolutionFormSnapshot();
@@ -1379,8 +3170,31 @@
 
             if (!window.confirm('Delete the saved solution and remarks for this question?')) return;
 
-            delete solutions[activeSolutionTopicId];
-            if (!saveSolutions(solutions)) {
+            delete solutions[topicId];
+            const localSaved = saveSolutions(solutions);
+            let cloudError = null;
+
+            if (currentUser && supabaseClient) {
+                try {
+                    const result = await supabaseClient
+                        .from('user_solutions')
+                        .delete()
+                        .eq('user_id', currentUser.id)
+                        .eq('topic_id', topicId);
+                    cloudError = result.error;
+                } catch (requestError) {
+                    cloudError = requestError;
+                }
+            }
+
+            if (cloudError && localSaved && currentUser) {
+                console.error('Could not delete solution from Supabase', cloudError);
+                setSolutionStatus('Deleted in this browser, but cloud sync failed. Please try again.', true);
+            } else if (cloudError && !localSaved) {
+                console.error('Could not delete solution anywhere', cloudError);
+                setSolutionStatus('Could not delete. Cloud sync failed and browser storage may be unavailable.', true);
+                return;
+            } else if (!localSaved && !currentUser) {
                 setSolutionStatus('Could not delete. Your browser storage may be unavailable.', true);
                 return;
             }
@@ -1389,8 +3203,10 @@
             document.getElementById('solution-remarks').value = '';
             solutionSnapshot = getSolutionFormSnapshot();
             document.getElementById('solution-delete').hidden = true;
-            updateSolutionButton(activeSolutionTopicId, false);
-            setSolutionStatus('Deleted from local storage');
+            updateSolutionButton(topicId, false);
+
+            if (cloudError) return;
+            setSolutionStatus(currentUser ? 'Deleted from your account' : 'Deleted from local storage');
         }
 
         function updateSolutionButton(topicId, hasContent) {
@@ -1460,15 +3276,13 @@
 
                 if (statusCell) {
                     const checkbox = statusCell.querySelector('.status-checkbox');
-                    if (checkbox) {
-                        checkbox.checked = !checkbox.checked;
-                        const topicId = checkbox.dataset.id;
-                        const isChecked = checkbox.checked;
-                        const progress = loadCompletionState();
-                        progress[topicId] = isChecked;
-                        saveCompletionState(progress);
-                        checkbox.closest('tr').classList.toggle('completed', isChecked);
-                        updateCounters(checkbox);
+                    if (checkbox && !checkbox.disabled) {
+                        // Clicking the checkbox itself has already toggled it. Only
+                        // flip the value when the user clicked the surrounding cell.
+                        if (event.target !== checkbox) {
+                            checkbox.checked = !checkbox.checked;
+                        }
+                        handleProgressChange(checkbox);
                     }
                 }
             });
@@ -1512,7 +3326,7 @@
             container.innerHTML = `
                 <h1>Error</h1>
                 <p>Could not load the roadmap. Please ensure 'a2z.json' is in the same directory and correctly formatted.</p>
-                <p><em>${error.message}</em></p>`;
+                <p><em>${escapeHtml(error.message)}</em></p>`;
         }
     </script>
 </body>
