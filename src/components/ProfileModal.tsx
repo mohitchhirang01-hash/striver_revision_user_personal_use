@@ -411,7 +411,7 @@ export function ProfileModal({
   const subtitle =
     activeId === currentUser?.id
       ? 'Your progress and shared solutions.'
-      : `${activeName}'s progress and solutions shared with members.`;
+      : `${activeName}'s progress and solutions shared with group members.`;
 
   const isLoaded = Boolean(activeProfile && activeProfile.loaded);
   const dsaDone = activeProfile

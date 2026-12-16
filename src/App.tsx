@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js';
 import type {
   A2ZStep,
   AuthView,
+  GroupModalTab,
+  GroupSummary,
   LeaderboardType,
   ProgressMap,
   SolutionMap,
@@ -25,6 +27,11 @@ import {
   takePendingToast,
 } from './lib/storage';
 import { getUserDisplayName, migrateLocalData, syncFromCloud } from './lib/cloud';
+import {
+  fetchMyGroups,
+  fetchProfileMeta,
+  readGroupErrorMessage,
+} from './lib/groups';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { useRoadmapEntrance } from './hooks/useRoadmapEntrance';
 import { SheetSwitcher } from './components/SheetSwitcher';
@@ -35,6 +42,8 @@ import { SolutionModal } from './components/SolutionModal';
 import { AuthModal } from './components/AuthModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { ProfileModal } from './components/ProfileModal';
+import { GroupsModal } from './components/GroupsModal';
+import { GroupOnboardingModal } from './components/GroupOnboardingModal';
 import { SantaCap } from './components/SantaCap';
 import Particles from './components/Particles';
 
@@ -82,8 +91,21 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileTarget, setProfileTarget] = useState<ProfileTarget | null>(null);
 
+  const [groups, setGroups] = useState<GroupSummary[]>([]);
+  const [groupsLoaded, setGroupsLoaded] = useState(false);
+  const [groupsError, setGroupsError] = useState<string | null>(null);
+  const [profileIsAdmin, setProfileIsAdmin] = useState(false);
+  const [groupsModalOpen, setGroupsModalOpen] = useState(false);
+  const [groupsModalTab, setGroupsModalTab] = useState<GroupModalTab>('my');
+  const [groupOnboardingOpen, setGroupOnboardingOpen] = useState(false);
+
   const anyModalOpen =
-    Boolean(solutionTarget) || authOpen || leaderboardOpen || profileOpen;
+    Boolean(solutionTarget) ||
+    authOpen ||
+    leaderboardOpen ||
+    profileOpen ||
+    groupsModalOpen ||
+    groupOnboardingOpen;
 
   useSmoothScroll(anyModalOpen);
   useRoadmapEntrance(ready, roadmapError);
@@ -98,6 +120,72 @@ export default function App() {
   useEffect(() => {
     document.title = isCp ? 'Codeforces DSA Roadmap — 550 Problems' : 'DSA Sheet';
   }, [isCp]);
+
+  // Load profile flags and group memberships whenever the signed-in user changes.
+  useEffect(() => {
+    if (!currentUser) {
+      setGroups([]);
+      setGroupsLoaded(false);
+      setGroupsError(null);
+      setProfileIsAdmin(false);
+      setGroupsModalOpen(false);
+      setGroupOnboardingOpen(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setGroupsLoaded(false);
+    setGroupsError(null);
+
+    void Promise.all([fetchProfileMeta(currentUser.id), fetchMyGroups()])
+      .then(([meta, myGroups]) => {
+        if (cancelled) return;
+        setProfileIsAdmin(meta.is_admin);
+        setGroups(myGroups);
+        setGroupsLoaded(true);
+        if (!meta.group_onboarding_complete) setGroupOnboardingOpen(true);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.warn('Could not load groups', error);
+        setGroupsError(readGroupErrorMessage(error));
+        setGroupsLoaded(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
+
+  const refreshGroups = useCallback(async () => {
+    if (!currentUser) {
+      setGroups([]);
+      return;
+    }
+    try {
+      const myGroups = await fetchMyGroups();
+      setGroups(myGroups);
+      setGroupsError(null);
+      setGroupsLoaded(true);
+    } catch (error) {
+      console.warn('Could not refresh groups', error);
+      setGroupsError(readGroupErrorMessage(error));
+      setGroupsLoaded(true);
+    }
+  }, [currentUser]);
+
+  const openGroupsModal = useCallback((tab: GroupModalTab = 'my') => {
+    setGroupsModalTab(tab);
+    setGroupsModalOpen(true);
+  }, []);
+
+  const closeGroupsModal = useCallback(() => {
+    setGroupsModalOpen(false);
+  }, []);
+
+  const closeGroupOnboarding = useCallback(() => {
+    setGroupOnboardingOpen(false);
+  }, []);
 
   // Switch sheets in-place so the app bar, auth state, and sync state stay mounted.
   const navigateToSheet = useCallback((nextIsCp: boolean) => {
@@ -441,7 +529,13 @@ export default function App() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (profileOpen) {
+      if (groupOnboardingOpen) {
+        return;
+      }
+      if (groupsModalOpen) {
+        event.preventDefault();
+        closeGroupsModal();
+      } else if (profileOpen) {
         event.preventDefault();
         closeProfile();
       } else if (authOpen) {
@@ -455,7 +549,17 @@ export default function App() {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [profileOpen, authOpen, leaderboardOpen, closeProfile, closeAuthModal, closeLeaderboard]);
+  }, [
+    groupOnboardingOpen,
+    groupsModalOpen,
+    profileOpen,
+    authOpen,
+    leaderboardOpen,
+    closeGroupsModal,
+    closeProfile,
+    closeAuthModal,
+    closeLeaderboard,
+  ]);
 
   const containerClass = `container${ready && !roadmapError ? ' animated-list-ready' : ''}`;
 
@@ -511,7 +615,16 @@ export default function App() {
             <>
               <span className="app-user" title={currentUser.email || ''}>
                 Signed in as <strong>{getUserDisplayName(currentUser)}</strong>
+                {profileIsAdmin && <span className="lb-admin">admin</span>}
               </span>
+              <button
+                type="button"
+                className="app-bar-btn"
+                id="groups-btn"
+                onClick={() => openGroupsModal('my')}
+              >
+                Groups{groups.length ? ` (${groups.length})` : ''}
+              </button>
               <button
                 type="button"
                 className="app-bar-btn"
@@ -607,8 +720,12 @@ export default function App() {
         open={leaderboardOpen}
         initialBoard={leaderboardInitialBoard}
         currentUser={currentUser}
+        groups={groups}
+        groupsLoaded={groupsLoaded}
+        groupsError={groupsError}
         onClose={closeLeaderboard}
         onOpenProfile={openUserProfile}
+        onOpenGroups={openGroupsModal}
       />
 
       <ProfileModal
@@ -618,6 +735,26 @@ export default function App() {
         expectedTotal={profileTarget?.expectedTotal ?? 0}
         currentUser={currentUser}
         onClose={closeProfile}
+      />
+
+      <GroupsModal
+        open={groupsModalOpen}
+        currentUser={currentUser}
+        groups={groups}
+        groupsError={groupsError}
+        isSiteAdmin={profileIsAdmin}
+        initialTab={groupsModalTab}
+        onClose={closeGroupsModal}
+        onGroupsChanged={refreshGroups}
+        onNotify={showToast}
+      />
+
+      <GroupOnboardingModal
+        open={groupOnboardingOpen}
+        currentUser={currentUser}
+        onComplete={closeGroupOnboarding}
+        onGroupsChanged={refreshGroups}
+        onNotify={showToast}
       />
 
       <div

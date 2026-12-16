@@ -65,7 +65,34 @@ export interface LeaderboardRow {
   a2z_solved: number | null;
   cf_solved: number | null;
   total_solved: number | null;
+  is_admin?: boolean | null;
 }
+
+export interface GroupSummary {
+  id: string;
+  name: string;
+  code: string;
+  created_by: string | null;
+  created_at: string;
+  role: string;
+  member_count: number;
+}
+
+export interface GroupMemberRow {
+  user_id: string;
+  display_name: string;
+  role: string;
+  joined_at: string;
+  is_admin: boolean;
+  is_me: boolean;
+}
+
+export interface ProfileMeta {
+  group_onboarding_complete: boolean;
+  is_admin: boolean;
+}
+
+export type GroupModalTab = 'my' | 'create' | 'join';
 
 export interface ProfileSolutionEntry {
   topicId: string;
