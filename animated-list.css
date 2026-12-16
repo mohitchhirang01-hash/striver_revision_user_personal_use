@@ -1,0 +1,172 @@
+/* ============================================================
+   AnimatedList — vanilla port of neet-roadmap's AnimatedList
+   ============================================================ */
+
+.scroll-list-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.scroll-list {
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.scroll-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scroll-list::-webkit-scrollbar-track {
+    background: #000000;
+}
+
+.scroll-list::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+}
+
+.scroll-list::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scroll-list .animated-list-item {
+    margin-bottom: 1rem;
+    cursor: pointer;
+}
+
+.item {
+    padding: 14px 18px;
+    background-color: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.item:hover,
+.item.selected,
+.item.animated-selected {
+    background-color: #18181c;
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.12);
+    transform: scale(1.01);
+}
+
+.item-text {
+    color: #ffffff;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: linear-gradient(to bottom, #000000, transparent);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.bottom-gradient {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(to top, #000000, transparent);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+/* ------------------------------------------------------------
+   Scroll-triggered item animation (scale + fade)
+   Works for both the reusable scroll list and roadmap headers.
+   ------------------------------------------------------------ */
+
+.animated-list-ready .animated-list-item {
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease,
+        background-color var(--transition-fast, 0.15s ease),
+        border-color var(--transition-fast, 0.15s ease),
+        box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.animated-list-ready .animated-list-item.animated-in-view {
+    opacity: 1;
+    transform: scale(1);
+    animation: animatedListItemIn 0.2s ease backwards;
+    animation-delay: var(--animated-delay, 0s);
+}
+
+@keyframes animatedListItemIn {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animated-list-ready .animated-list-item.animated-in-view.animated-selected,
+.animated-list-ready .animated-list-item.animated-in-view:hover,
+.animated-list-ready .animated-list-item.animated-in-view:focus-visible {
+    transform: scale(1.01);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.12);
+}
+
+/* Accordion headers keep their theme colors while gaining the AnimatedList motion */
+.animated-list-ready .collapsible.animated-list-item.animated-in-view:hover,
+.animated-list-ready .collapsible.animated-list-item.animated-in-view.animated-selected,
+.animated-list-ready .sub-collapsible.animated-list-item.animated-in-view:hover,
+.animated-list-ready .sub-collapsible.animated-list-item.animated-in-view.animated-selected {
+    border-color: var(--border-medium, rgba(255, 255, 255, 0.12));
+}
+
+.animated-list-ready .collapsible.animated-list-item.animated-in-view.animated-selected,
+.animated-list-ready .sub-collapsible.animated-list-item.animated-in-view.animated-selected {
+    border-color: var(--border-bright, rgba(255, 255, 255, 0.22));
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .animated-list-ready .animated-list-item,
+    .animated-list-ready .animated-list-item.animated-in-view {
+        opacity: 1;
+        transform: none;
+        animation: none;
+        transition: none;
+    }
+
+    .animated-list-ready .animated-list-item.animated-in-view.animated-selected,
+    .animated-list-ready .animated-list-item.animated-in-view:hover,
+    .animated-list-ready .animated-list-item.animated-in-view:focus-visible,
+    .item:hover,
+    .item.selected,
+    .item.animated-selected {
+        transform: none;
+    }
+}
