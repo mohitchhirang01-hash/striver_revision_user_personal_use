@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a2z.json from the official takeUforward A2Z sheet payload.
+"""Build the roadmap JSON files from the official takeUforward A2Z sheet payload.
 
 The sheet page is a Next.js app. Its server-rendered RSC payload contains the
 complete syllabus as JSON, so we extract that instead of scraping the table.
@@ -19,9 +19,9 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OLD_DATA = ROOT / "a2z.json"
-NEW_DATA = ROOT / "a2z.json"
-FALLBACK_JS = ROOT / "a2z-data.js"
+OLD_DATA = ROOT / "public" / "a2z.json"
+NEW_DATA = ROOT / "public" / "a2z.json"
+BUNDLED_DATA = ROOT / "src" / "data" / "a2z.json"
 SHEET_URL = "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet"
 SHEET_SLUG = "strivers-a2z-dsa-sheet"
 
@@ -330,15 +330,11 @@ def main() -> int:
     html = fetch_html()
     data = build(html)
 
-    NEW_DATA.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    serialized = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    NEW_DATA.write_text(serialized, encoding="utf-8")
+    BUNDLED_DATA.write_text(serialized, encoding="utf-8")
 
-    fallback = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    fallback = fallback.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    FALLBACK_JS.write_text(f"window.A2Z_DATA = {fallback};\n", encoding="utf-8")
-
-    print(f"Wrote {NEW_DATA} and {FALLBACK_JS}")
+    print(f"Wrote {NEW_DATA} and {BUNDLED_DATA}")
     return 0
 
 

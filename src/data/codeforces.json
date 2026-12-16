@@ -1,4 +1,4 @@
-window.CODEFORCES_DATA = [
+[
   {
     "title": "Arrays and Strings",
     "expected": 75,
@@ -3395,4 +3395,4 @@ window.CODEFORCES_DATA = [
       }
     ]
   }
-];
+]
