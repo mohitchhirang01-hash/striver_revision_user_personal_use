@@ -150,7 +150,7 @@ regenerates both `public/a2z.json` (runtime fetch) and `src/data/a2z.json`
 - `vite.config.ts` — Vite config with React plugin, relative base, and the `mohit` redirect page input.
 - `src/main.tsx` — React entry point and CSS imports.
 - `src/App.tsx` — top-level state, session bootstrap, cloud sync, routing, and dialogs.
-- `src/components/` — roadmap lists, solution/auth/leaderboard/profile modals, switcher, skeleton, and cells.
+- `src/components/` — roadmap lists, solution/auth/leaderboard/profile modals, switcher, skeleton, cells, and the React Bits `Particles` WebGL background.
 - `src/hooks/` — AnimatedList viewport observer, Lenis smooth scroll, and GSAP entrance animation.
 - `src/lib/` — Supabase client/config, cloud sync, storage, roadmap helpers, and RubberSegment physics.
 - `src/styles/` — app theme, animated list, and rubber segment styles.

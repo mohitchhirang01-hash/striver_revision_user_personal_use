@@ -35,6 +35,8 @@ import { SolutionModal } from './components/SolutionModal';
 import { AuthModal } from './components/AuthModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { ProfileModal } from './components/ProfileModal';
+import { SantaCap } from './components/SantaCap';
+import Particles from './components/Particles';
 
 interface ToastState {
   message: string;
@@ -459,6 +461,26 @@ export default function App() {
 
   return (
     <>
+      <div className="site-particles" aria-hidden="true">
+        <Particles
+          particleColors={['#ffffff', '#d4d4d8', '#71717a']}
+          particleCount={500}
+          particleSpread={10}
+          speed={0.1}
+          particleBaseSize={90}
+          sizeRandomness={1}
+          glow={0.5}
+          twinkle={0.35}
+          alphaParticles
+          moveParticlesOnHover
+          hoverEffect="parallax"
+          particleHoverFactor={1}
+          clickBurst
+          opacity={0.65}
+        />
+      </div>
+
+      <div className="app-shell">
       <header className="app-bar" id="app-bar">
         <div className="app-bar-main">
           <a
@@ -521,6 +543,7 @@ export default function App() {
             </>
           )}
         </div>
+        <SantaCap />
       </header>
 
       <div id="roadmap-container" className={containerClass}>
@@ -605,6 +628,7 @@ export default function App() {
         hidden={!toast}
       >
         {toast?.message || ''}
+      </div>
       </div>
     </>
   );
